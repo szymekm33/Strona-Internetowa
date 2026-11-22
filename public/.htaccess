@@ -1,0 +1,12 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# Only the sign-in page, its export payloads and generic UI assets are public.
+RewriteRule ^logowanie(?:/|$) - [END]
+RewriteRule ^_next/static/ - [END]
+RewriteRule ^(?:favicon\.ico|calendar-icons\.svg)$ - [END]
+RewriteRule ^api/(?:calendar|site)\.php$ - [END]
+
+# Check the PHP session before serving any other document or React payload.
+RewriteRule ^ api/site.php [END]
