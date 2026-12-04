@@ -1,4 +1,4 @@
-# Zapowiedź na Mikołajki — wersja 3
+# Zapowiedź na Mikołajki — wersja 4
 
 Samodzielna strona prezentowa z przestrzennym sercem oraz wiadomością:
 
@@ -6,15 +6,13 @@ Samodzielna strona prezentowa z przestrzennym sercem oraz wiadomością:
 
 ## Wygląd i animacja
 
-- Duże serce na jasnym śliwkowym tle. Cyfry mają stałą czerwień, a wplecione słowa są jasno różowe, pogrubione i czytelniejsze. Bez losowych białych znaków i silnego rozmycia.
-- Rzędy są nieprzerwanym ciągiem cyfr z wplecionymi słowami **Oliwusia**, **Szymek**, **razem.**, **kochamCię** i **naszawspólnaprzestrzeń**. Przykład: `0147Oliwusia9302Szymek582razem.`.
-- Pełny obrót 360° trwa 36 sekund. Przed nim i po nim serce pozostaje z przodu przez 8 sekund. Cykl trwa 52 sekundy, ze stałym środkiem i znakami frontem do widza, bez ściskania czcionki.
-- Przed obrotem miękkie mignięcie z lewej (4,8 s), następnie na środku (6,3 s).
-- Półprzezroczysta tylna warstwa kodu i nieco lżejszy środek podczas obrotu tworzą wrażenie pustej bryły.
-- W tle **KC<3**, **Oliweńcia**, **słoneczko**, **skarb** i pozostałe czułe słowa płyną od lewej do prawej. Znikają za sylwetką serca.
-- Rysowane sześciopromienne płatki śniegu i małe serduszka spadają z góry na dół z lekkim dryfem. Zastępują cyfrowe płatki i losowe literki.
-- Wiadomość wpisuje się raz, litera po literze w oknie terminala w stylu macOS z trzema dekoracyjnymi kółkami. Kursor mruga po zakończeniu.
-- Bez odbicia i bez przycisku pauzy. Systemowe ograniczenie ruchu pokazuje statyczne serce i pełną wiadomość. Ukrycie karty zatrzymuje obliczenia animacji.
+- Wygląd i miękka czerwono-różowa paleta bazują na zaakceptowanej wersji 2.
+- Rzędy są nieprzerwanym ciągiem cyfr i słów. Maksymalnie **pięć całych słów naraz** jest wyróżnionych różem; algorytm pomija słowo, jeśli nie mieści się w całości. Przykładowe słowa: Oliwusia, Szymek, razem., kochamCię, naszawspólnaprzestrzeń, KC<3, Oliweńcia, słoneczko, skarb.
+- Środek serca pozostaje w miejscu; pełny obrót trwa 36 sekund, a znaki są zawsze frontem do widza. Przed obrotem i po nim serce zatrzymuje się z przodu na 8 sekund. Miękkie mignięcie z lewej, a następnie na środku pozostaje przed obrotem.
+- W tle są **wyłącznie sześciopromienne płatki śniegu i serduszka**, spadające w dół z lekkim dryfem. Czułe słowa zostały przeniesione do serca.
+- Płatki i serduszka uciekają przed kursorem. Kliknięcie myszą lub dotknięcie ekranu rozpycha pobliskie elementy na boki i tworzy krótki rozprysk drobnych płatków oraz serduszek. Elementy łagodnie wracają do opadania; liczba cząstek jest ograniczona przy wielu kliknięciach.
+- Wiadomość wpisuje się raz, litera po literze z migającym kursorem. Subtelne, półprzezroczyste czarne tło rośnie wraz z napisem. Bez okna terminala i jego kółek.
+- Bez odbicia i bez przycisku pauzy. Systemowe ograniczenie ruchu wyłącza animacje i rozpryski. Ukrycie karty zatrzymuje obliczenia animacji.
 
 ## Podgląd w WebStormie
 
@@ -34,6 +32,6 @@ Strona jest publikowana pod adresem `https://razem.usermd.net`. W menedżerze pl
 
 Przed aktualizacją zachowaj poprzednią wersję. Wgraj **trzy pliki**: `index.html`, `styles.css`, `heart.js`, z zastąpieniem obecnych. Po wgraniu sprawdź nazwy: menedżer potrafi utworzyć `index-1.html` zamiast zastąpić istniejący plik. Strona główna musi nazywać się `index.html`.
 
-Odnośniki do stylów i skryptu mają oznaczenie wersji `?v=3`, aby odświeżyć pamięć podręczną po aktualizacji. Po kolejnych zmianach zwiększ tę wersję w HTML.
+Odnośniki do stylów i skryptu mają oznaczenie wersji `?v=4`, aby odświeżyć pamięć podręczną po aktualizacji. Po kolejnych zmianach zwiększ tę wersję w HTML.
 
 Zapowiedź otwiera się bez logowania, nie korzysta z danych prywatnej aplikacji. Publikacja kalendarza i logowania pozostaje osobnym etapem. QR do prezentu powinien prowadzić do docelowego adresu HTTPS, po sprawdzeniu go na telefonie.

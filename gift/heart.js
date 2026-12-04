@@ -2,7 +2,7 @@
   "use strict";
 
   const MESSAGE = "see you soon here my darling ;)";
-  const WORDS = ["Oliwusia", "Szymek", "razem.", "kocham Cię", "nasza wspólna przestrzeń"];
+  const WORDS = ["Oliwusia", "Szymek", "razem.", "kocham Cię", "nasza wspólna przestrzeń", "KC<3", "Oliweńcia", "słoneczko", "skarb"];
   const canvas = document.getElementById("heart");
   const sky = document.getElementById("sky");
   const context = canvas.getContext("2d");
@@ -40,7 +40,9 @@
   let typedCount = -1;
   let messageComplete = still;
   let touchPulse = 0;
-  let heartBounds = {left: 0, top: 0};
+  let lastPhysicsAt = 0;
+  const pointer = {x: 0, y: 0, active: false};
+  const sparks = [];
 
   // Each horizontal tape is an unbroken numeric stream with occasional personal words.
   // The two surfaces share the same geometry and become equally bright when facing us.
@@ -64,7 +66,7 @@
           if (surface(x, y, middle) > 0) upper = middle;
           else lower = middle;
         }
-        points.push({x, y, z: lower, column});
+        points.push({x, y, z: lower, column, highlight: random() > .955});
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
         modelRadiusX = Math.max(modelRadiusX, Math.hypot(x, lower));
@@ -75,25 +77,21 @@
         const digits = Array.from({length: 16 + Math.floor(random() * 15)}, () => Math.floor(random() * 10)).join("");
         return digits + word.replace(/\s/g, "");
       }).join("");
-      rows.push({points, tape: Array.from(tape), offset: rowIndex * 7, speed: 1.1 + (rowIndex % 5) * .1, phase: rowIndex * .37});
+      rows.push({points, tape: Array.from(tape), offset: rowIndex * 7, speed: 2.1 + (rowIndex % 5) * .14, phase: rowIndex * .37});
     }
     modelCenterY = (minY + maxY) / 2;
     modelRadiusY = (maxY - minY) / 2;
   }
   buildHeart();
 
-  const ENDEARMENTS = ["KC<3", "Oliweńcia", "słoneczko", "skarb", "kocham Cię", "Oliwusia", "razem."];
-  const driftingWords = Array.from({length: 11}, (_, index) => ({
-    x: random(), y: .07 + random() * .84,
-    speed: 22 + random() * 18, size: 15 + random() * 8,
-    text: ENDEARMENTS[index % ENDEARMENTS.length], opacity: .20 + random() * .17,
-  }));
   const snowflakes = Array.from({length: 46}, () => ({
+    offsetX: 0, offsetY: 0, vx: 0, vy: 0,
     x: random(), y: random(), phase: random() * Math.PI * 2,
     speed: 18 + random() * 24, drift: 8 + random() * 16,
     radius: 3 + random() * 5, opacity: .26 + random() * .35,
   }));
   const fallingHearts = Array.from({length: 12}, () => ({
+    offsetX: 0, offsetY: 0, vx: 0, vy: 0,
     x: random(), y: random(), phase: random() * Math.PI * 2,
     speed: 24 + random() * 20, radius: 4 + random() * 5,
     opacity: .18 + random() * .20,
@@ -107,7 +105,6 @@
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
-    heartBounds = bounds;
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
     viewportWidth = window.innerWidth;
@@ -145,24 +142,11 @@
 
   function paintSky(seconds) {
     skyContext.clearRect(0, 0, viewportWidth, viewportHeight);
-    skyContext.textBaseline = "middle";
-    skyContext.textAlign = "left";
-    const wordCount = viewportWidth < 600 ? 7 : driftingWords.length;
-    for (let index = 0; index < wordCount; index++) {
-      const word = driftingWords[index];
-      const x = modulo(word.x * (viewportWidth + 400) + seconds * word.speed, viewportWidth + 400) - 200;
-      const y = word.y * viewportHeight;
-      const size = word.size * (viewportWidth < 600 ? .8 : 1);
-      skyContext.font = `500 ${size.toFixed(1)}px Consolas, monospace`;
-      skyContext.fillStyle = `rgba(255, 164, 213, ${word.opacity})`;
-      skyContext.fillText(word.text, x, y);
-    }
     skyContext.lineCap = "round";
     const snowCount = viewportWidth < 600 ? 26 : snowflakes.length;
     for (let index = 0; index < snowCount; index++) {
       const flake = snowflakes[index];
-      const x = flake.x * viewportWidth + Math.sin(seconds * .3 + flake.phase) * flake.drift;
-      const y = modulo(flake.y * (viewportHeight + 40) + seconds * flake.speed, viewportHeight + 40) - 20;
+      const {x, y} = particlePosition(flake, seconds);
       skyContext.strokeStyle = `rgba(255, 235, 248, ${flake.opacity})`;
       skyContext.lineWidth = flake.radius > 6 ? 1 : .8;
       paintSnowflake(x, y, flake.radius, flake.phase + seconds * .10);
@@ -170,8 +154,7 @@
     const heartCount = viewportWidth < 600 ? 7 : fallingHearts.length;
     for (let index = 0; index < heartCount; index++) {
       const flake = fallingHearts[index];
-      const x = flake.x * viewportWidth + Math.sin(seconds * .25 + flake.phase) * 10;
-      const y = modulo(flake.y * (viewportHeight + 40) + seconds * flake.speed, viewportHeight + 40) - 20;
+      const {x, y} = particlePosition(flake, seconds);
       const r = flake.radius;
       skyContext.beginPath();
       skyContext.moveTo(x, y - r * .12);
@@ -183,6 +166,16 @@
       skyContext.lineWidth = .9;
       skyContext.fill();
       skyContext.stroke();
+    }
+    for (const spark of sparks) {
+      const opacity = Math.max(0, 1 - spark.age / spark.life) * .75;
+      skyContext.strokeStyle = `rgba(255, 193, 224, ${opacity})`;
+      skyContext.lineWidth = .9;
+      if (spark.heart) {
+        skyContext.font = "14px Consolas, monospace";
+        skyContext.fillStyle = `rgba(255, 148, 204, ${opacity})`;
+        skyContext.fillText("♡", spark.x - 4, spark.y + 4);
+      } else paintSnowflake(spark.x, spark.y, 3.5, spark.age);
     }
   }
 
@@ -200,29 +193,97 @@
     return Math.max(left, center);
   }
 
-  function hideBackgroundBehindHeart(items, cell, rowSpacing) {
-    // Opaque silhouette for the background only: affectionate words, snow and
-    // hearts pass BEHIND the transparent code shell rather than across its text.
+  function particlePosition(particle, seconds) {
+    return {
+      x: particle.x * viewportWidth + Math.sin(seconds * .3 + particle.phase) * (particle.drift || 10) + particle.offsetX,
+      y: modulo(particle.y * (viewportHeight + 40) + seconds * particle.speed, viewportHeight + 40) - 20 + particle.offsetY,
+    };
+  }
+
+  function advanceParticles(dt, seconds) {
+    if (still || dt <= 0) return;
+    const radius = viewportWidth < 600 ? 75 : 95;
+    for (const particle of [...snowflakes, ...fallingHearts]) {
+      const at = particlePosition(particle, seconds);
+      const dx = at.x - pointer.x;
+      const dy = at.y - pointer.y;
+      const distance = Math.hypot(dx, dy);
+      if (pointer.active && distance < radius) {
+        const force = (1 - distance / radius) * 1500;
+        particle.vx += (distance > 1 ? dx / distance : 1) * force * dt;
+        particle.vy += (distance > 1 ? dy / distance : 0) * force * dt * .7;
+      }
+      particle.vx = (particle.vx - particle.offsetX * 3.2 * dt) * Math.exp(-3.4 * dt);
+      particle.vy = (particle.vy - particle.offsetY * 3.2 * dt) * Math.exp(-3.4 * dt);
+      particle.offsetX = clamp(particle.offsetX + particle.vx * dt, -350, 350);
+      particle.offsetY = clamp(particle.offsetY + particle.vy * dt, -250, 250);
+    }
+    for (let index = sparks.length - 1; index >= 0; index--) {
+      const spark = sparks[index];
+      spark.age += dt;
+      if (spark.age >= spark.life) { sparks.splice(index, 1); continue; }
+      spark.x += spark.vx * dt;
+      spark.y += spark.vy * dt;
+      spark.vx *= Math.exp(-1.5 * dt);
+      spark.vy += 32 * dt;
+    }
+  }
+
+  function burstAt(x, y) {
+    if (still) return;
+    for (const particle of [...snowflakes, ...fallingHearts]) {
+      const at = particlePosition(particle, elapsed / 1000);
+      const dx = at.x - x;
+      const dy = at.y - y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > 190) continue;
+      const strength = (1 - distance / 190) * 580;
+      particle.vx = clamp(particle.vx + (distance > 1 ? dx / distance : 1) * strength * 1.25, -650, 650);
+      particle.vy = clamp(particle.vy + (distance > 1 ? dy / distance : -.3) * strength * .7, -450, 450);
+    }
+    for (let index = 0; index < 10; index++) {
+      const angle = index * Math.PI * 2 / 10;
+      const speed = 80 + random() * 70;
+      sparks.push({x, y, vx: Math.cos(angle) * speed * 1.2, vy: Math.sin(angle) * speed, age: 0, life: 1.1 + random() * .3, heart: index % 2 === 0});
+    }
+    if (sparks.length > 80) sparks.splice(0, sparks.length - 80);
+  }
+
+  function highlightWholeWords(items, cell, seconds) {
     const scanlines = new Map();
     for (const item of items) {
       if (!scanlines.has(item.y)) scanlines.set(item.y, []);
-      scanlines.get(item.y).push(item.x);
+      scanlines.get(item.y).push(item);
     }
-    skyContext.save();
-    skyContext.globalCompositeOperation = "destination-out";
-    skyContext.fillStyle = "#000";
-    for (const [y, positions] of scanlines) {
-      positions.sort((a, b) => a - b);
-      let start = positions[0];
-      let end = start;
-      const erase = () => skyContext.fillRect(heartBounds.left + start - cell * .6, heartBounds.top + y - rowSpacing * .55, end - start + cell * 1.2, rowSpacing * 1.1);
-      for (let index = 1; index < positions.length; index++) {
-        if (positions[index] - end > cell * 2.2) { erase(); start = positions[index]; }
-        end = positions[index];
+    const lines = [...scanlines.entries()].sort((a, b) => a[0] - b[0]);
+    const targets = [.14, .31, .48, .65, .80];
+    for (let slot = 0; slot < targets.length; slot++) {
+      const line = lines[Math.floor((lines.length - 1) * targets[slot])]?.[1];
+      if (!line) continue;
+      line.sort((a, b) => a.x - b.x);
+      const word = WORDS[(Math.floor(seconds / 14) + slot * 2) % WORDS.length].replace(/\s/g, "");
+      const characters = Array.from(word);
+      let segment = [];
+      let best = [];
+      for (const item of line) {
+        if (segment.length && item.x - segment[segment.length - 1].x > cell * 1.2) {
+          if (segment.length > best.length) best = segment;
+          segment = [];
+        }
+        segment.push(item);
       }
-      erase();
+      if (segment.length > best.length) best = segment;
+      // Highlight only complete words that fit; never show a pink cut-off fragment.
+      if (best.length < characters.length + 2) continue;
+      const travel = .5 + Math.sin(seconds * .14 + slot * 1.7) * .42;
+      const start = 1 + Math.floor((best.length - characters.length - 2) * travel);
+      for (let index = 0; index < characters.length; index++) {
+        const item = best[start + index];
+        item.character = characters[index];
+        item.emphasis = slot;
+        item.word = word;
+      }
     }
-    skyContext.restore();
   }
 
   function paint(time) {
@@ -251,69 +312,45 @@
     context.textAlign = "center";
     context.textBaseline = "middle";
     const projected = [];
-    const rear = [];
     const screenCell = fontSize * .602;
     for (const row of rows) {
       const shift = Math.floor(seconds * row.speed);
       const textureTurn = Math.round(yaw / (Math.PI * 2) * row.tape.length);
       const visibleCells = new Map();
-      const rearCells = new Map();
       for (const point of row.points) {
         for (const side of [-1, 1]) {
           const z = point.z * side;
           const x = point.x * cosY + z * sinY;
           const depth = -point.x * sinY + z * cosY;
           const cell = Math.round(x * scale / screenCell);
+          const previous = visibleCells.get(cell);
+          // One front-facing glyph per screen cell: the back and compressed edges
+          // cannot overprint the visible letters, even when the heart is side-on.
+          if (previous && previous.depth >= depth) continue;
           const facing = clamp(side * cosY + point.x * sinY * .6, 0, 1);
           const character = row.tape[modulo(cell + row.offset + shift + textureTurn, row.tape.length)];
-          const candidate = {
+          visibleCells.set(cell, {
             point, character, depth, x: centerX + cell * screenCell,
             y: centerY - (point.y - modelCenterY) * scale,
             facing, phase: row.phase,
-          };
-          const previous = visibleCells.get(cell);
-          if (!previous || previous.depth < depth) visibleCells.set(cell, candidate);
-          const back = rearCells.get(cell);
-          if (!back || back.depth > depth) rearCells.set(cell, {
-            ...candidate,
-            character: row.tape[modulo(cell + row.offset + shift - textureTurn + 37, row.tape.length)],
           });
         }
       }
       projected.push(...visibleCells.values());
-      for (const [cell, back] of rearCells) {
-        if (visibleCells.get(cell).depth - back.depth > .06) rear.push(back);
-      }
     }
-    if (intro > .2) hideBackgroundBehindHeart(projected, screenCell, rowHeight * scale);
-    const turning = Math.abs(sinY);
-    context.font = `400 ${(fontSize * .82).toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
-    context.fillStyle = "#f56cbf";
-    context.globalAlpha = (.025 + turning * .16) * intro;
-    context.shadowColor = "#ed439d";
-    context.shadowBlur = 2;
-    for (const item of rear) context.fillText(item.character, item.x, item.y + fontSize * .20);
-    context.shadowBlur = 0;
+    highlightWholeWords(projected, screenCell, seconds);
     projected.sort((a, b) => a.depth - b.depth);
-    let lastWord = null;
     for (const item of projected) {
-      const isWord = !/^\d$/.test(item.character);
-      if (lastWord !== isWord) {
-        context.font = `${isWord ? 700 : 500} ${fontSize.toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
-        lastWord = isWord;
-      }
+      const shimmer = .94 + Math.sin(seconds * 1.1 + item.phase) * .06;
+      const hue = 342 + (item.point.y - modelCenterY) * 17 + Math.sin(seconds * .4 + item.phase) * 5;
+      const lightness = 56 + item.facing * 7 + Math.sin(item.phase + seconds * .7) * 3;
+      const emphasized = item.emphasis !== undefined;
       const flash = flashStrength(seconds, (item.x - centerX) / scale);
-      const inner = 1 - clamp(Math.abs(item.x - centerX) / (modelRadiusX * scale), 0, 1);
-      const hollow = 1 - turning * inner * .42;
-      // Personal words keep their own pink, independent of digit shading.
-      // No random white highlights: numbers are red; names and phrases are pink.
-      context.fillStyle = isWord ? (flash > .2 ? "#ffb1e6" : "#ff91d9") : (flash > .2 ? "#ff6a7c" : "#ff344f");
-      context.globalAlpha = isWord ? (.91 + item.facing * .09) * intro : Math.min(1, (.56 + item.facing * .32 + flash * .28) * hollow) * intro;
-      context.shadowColor = isWord ? "#ff4cb4" : "#ff254b";
-      context.shadowBlur = flash * 3;
+      context.font = `${emphasized ? 600 : 500} ${fontSize.toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
+      context.globalAlpha = emphasized ? intro : Math.min(1, (.32 + item.facing * .68) * shimmer + flash * .15) * intro;
+      context.fillStyle = emphasized ? "#ff91d0" : item.point.highlight && item.facing > .6 ? "#ffe2ee" : `hsl(${hue.toFixed(0)} 100% ${lightness.toFixed(0)}%)`;
       context.fillText(item.character, item.x, item.y);
     }
-    context.shadowBlur = 0;
     context.globalAlpha = 1;
     // Only ambient light below the heart; no mirrored glyphs or artificial floor.
     root.style.setProperty("--heart-glow", String(.67 + beat * 14 + touchPulse * .15));
@@ -337,6 +374,8 @@
     if (now - lastPaint >= 1000 / 30) {
       lastPaint = now;
       touchPulse *= .91;
+      advanceParticles(Math.min((elapsed - lastPhysicsAt) / 1000, .08), elapsed / 1000);
+      lastPhysicsAt = elapsed;
       paint(elapsed);
       updateMessage();
     }
@@ -358,6 +397,14 @@
     else start();
   }
 
+  window.addEventListener("pointermove", event => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = event.pointerType !== "touch";
+  }, {passive: true});
+  window.addEventListener("pointerout", event => { if (!event.relatedTarget) pointer.active = false; }, {passive: true});
+  window.addEventListener("blur", () => { pointer.active = false; });
+  window.addEventListener("pointerdown", event => burstAt(event.clientX, event.clientY), {passive: true});
   canvas.addEventListener("pointerdown", () => { if (!still) touchPulse = 1; }, {passive: true});
   preference.addEventListener("change", event => setReducedMotion(event.matches));
   document.addEventListener("visibilitychange", () => {
@@ -368,7 +415,6 @@
   window.addEventListener("pageshow", start);
   new ResizeObserver(resize).observe(canvas.parentElement);
   window.addEventListener("resize", resize, {passive: true});
-  window.addEventListener("scroll", () => { heartBounds = canvas.getBoundingClientRect(); }, {passive: true});
   resize();
   updateMessage();
   setReducedMotion(still);
