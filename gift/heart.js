@@ -40,6 +40,7 @@
   let typedCount = -1;
   let messageComplete = still;
   let touchPulse = 0;
+  let heartBounds = {left: 0, top: 0};
 
   // Each horizontal tape is an unbroken numeric stream with occasional personal words.
   // The two surfaces share the same geometry and become equally bright when facing us.
@@ -63,7 +64,7 @@
           if (surface(x, y, middle) > 0) upper = middle;
           else lower = middle;
         }
-        points.push({x, y, z: lower, column, highlight: random() > .955});
+        points.push({x, y, z: lower, column});
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
         modelRadiusX = Math.max(modelRadiusX, Math.hypot(x, lower));
@@ -74,26 +75,28 @@
         const digits = Array.from({length: 16 + Math.floor(random() * 15)}, () => Math.floor(random() * 10)).join("");
         return digits + word.replace(/\s/g, "");
       }).join("");
-      rows.push({points, tape: Array.from(tape), offset: rowIndex * 7, speed: 2.1 + (rowIndex % 5) * .14, phase: rowIndex * .37});
+      rows.push({points, tape: Array.from(tape), offset: rowIndex * 7, speed: 1.1 + (rowIndex % 5) * .1, phase: rowIndex * .37});
     }
     modelCenterY = (minY + maxY) / 2;
     modelRadiusY = (maxY - minY) / 2;
   }
   buildHeart();
 
-  const letterPool = Array.from("OliwusiaSzymekrazem♡");
-  const letters = Array.from({length: 58}, (_, index) => ({
-    x: random(), y: random(), phase: random() * Math.PI * 2,
-    speed: 4 + random() * 10, drift: 12 + random() * 30,
-    size: index % 9 === 0 ? 14 + random() * 4 : 9 + random() * 5,
-    text: letterPool[Math.floor(random() * letterPool.length)],
-    opacity: .14 + random() * .24,
+  const ENDEARMENTS = ["KC<3", "Oliweńcia", "słoneczko", "skarb", "kocham Cię", "Oliwusia", "razem."];
+  const driftingWords = Array.from({length: 11}, (_, index) => ({
+    x: random(), y: .07 + random() * .84,
+    speed: 22 + random() * 18, size: 15 + random() * 8,
+    text: ENDEARMENTS[index % ENDEARMENTS.length], opacity: .20 + random() * .17,
   }));
-  const snowflakes = Array.from({length: 44}, () => ({
+  const snowflakes = Array.from({length: 46}, () => ({
     x: random(), y: random(), phase: random() * Math.PI * 2,
-    speed: 20 + random() * 29, drift: 8 + random() * 18,
-    size: 4.2 + random() * 2.6, opacity: .16 + random() * .24,
-    lines: [String(Math.floor(random() * 10)), String(Math.floor(random() * 1000)).padStart(3, "0"), String(Math.floor(random() * 10))],
+    speed: 18 + random() * 24, drift: 8 + random() * 16,
+    radius: 3 + random() * 5, opacity: .26 + random() * .35,
+  }));
+  const fallingHearts = Array.from({length: 12}, () => ({
+    x: random(), y: random(), phase: random() * Math.PI * 2,
+    speed: 24 + random() * 20, radius: 4 + random() * 5,
+    opacity: .18 + random() * .20,
   }));
   const typingTimes = [];
   let typingTime = 1100;
@@ -104,6 +107,7 @@
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
+    heartBounds = bounds;
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
     viewportWidth = window.innerWidth;
@@ -118,37 +122,107 @@
     paint(still ? 2000 : elapsed);
   }
 
+  function paintSnowflake(x, y, radius, angle) {
+    skyContext.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      const direction = angle + arm * Math.PI / 3;
+      const ux = Math.cos(direction);
+      const uy = Math.sin(direction);
+      skyContext.moveTo(x, y);
+      skyContext.lineTo(x + ux * radius, y + uy * radius);
+      for (const distance of [.48, .73]) {
+        const bx = x + ux * radius * distance;
+        const by = y + uy * radius * distance;
+        for (const branch of [-1, 1]) {
+          const twig = direction + branch * Math.PI / 3;
+          skyContext.moveTo(bx, by);
+          skyContext.lineTo(bx + Math.cos(twig) * radius * .26, by + Math.sin(twig) * radius * .26);
+        }
+      }
+    }
+    skyContext.stroke();
+  }
+
   function paintSky(seconds) {
     skyContext.clearRect(0, 0, viewportWidth, viewportHeight);
     skyContext.textBaseline = "middle";
-    for (const letter of letters) {
-      const x = modulo(letter.x * (viewportWidth + 180) + seconds * letter.speed + Math.sin(seconds * .3 + letter.phase) * letter.drift, viewportWidth + 180) - 90;
-      const y = modulo(letter.y * (viewportHeight + 80) - seconds * letter.speed * .42, viewportHeight + 80) - 40;
-      skyContext.font = `${letter.size.toFixed(1)}px Consolas, monospace`;
-      skyContext.fillStyle = `rgba(255, 164, 205, ${letter.opacity})`;
-      skyContext.fillText(letter.text, x, y);
+    skyContext.textAlign = "left";
+    const wordCount = viewportWidth < 600 ? 7 : driftingWords.length;
+    for (let index = 0; index < wordCount; index++) {
+      const word = driftingWords[index];
+      const x = modulo(word.x * (viewportWidth + 400) + seconds * word.speed, viewportWidth + 400) - 200;
+      const y = word.y * viewportHeight;
+      const size = word.size * (viewportWidth < 600 ? .8 : 1);
+      skyContext.font = `500 ${size.toFixed(1)}px Consolas, monospace`;
+      skyContext.fillStyle = `rgba(255, 164, 213, ${word.opacity})`;
+      skyContext.fillText(word.text, x, y);
     }
-    // Numeric snow crystals: one digit above, three in the middle, one below.
-    // Their vertical motion is always downward, independent of the drifting letters.
-    skyContext.textAlign = "center";
-    const count = viewportWidth < 600 ? 22 : snowflakes.length;
-    for (let index = 0; index < count; index++) {
+    skyContext.lineCap = "round";
+    const snowCount = viewportWidth < 600 ? 26 : snowflakes.length;
+    for (let index = 0; index < snowCount; index++) {
       const flake = snowflakes[index];
-      const x = flake.x * viewportWidth + Math.sin(seconds * .45 + flake.phase) * flake.drift;
-      const y = modulo(flake.y * (viewportHeight + 60) + seconds * flake.speed, viewportHeight + 60) - 30;
-      skyContext.font = `${flake.size.toFixed(1)}px Consolas, monospace`;
-      skyContext.fillStyle = `rgba(255, 228, 241, ${flake.opacity})`;
-      for (let line = 0; line < flake.lines.length; line++) {
-        skyContext.fillText(flake.lines[line], x, y + (line - 1) * flake.size * .95);
-      }
+      const x = flake.x * viewportWidth + Math.sin(seconds * .3 + flake.phase) * flake.drift;
+      const y = modulo(flake.y * (viewportHeight + 40) + seconds * flake.speed, viewportHeight + 40) - 20;
+      skyContext.strokeStyle = `rgba(255, 235, 248, ${flake.opacity})`;
+      skyContext.lineWidth = flake.radius > 6 ? 1 : .8;
+      paintSnowflake(x, y, flake.radius, flake.phase + seconds * .10);
     }
-    skyContext.textAlign = "start";
+    const heartCount = viewportWidth < 600 ? 7 : fallingHearts.length;
+    for (let index = 0; index < heartCount; index++) {
+      const flake = fallingHearts[index];
+      const x = flake.x * viewportWidth + Math.sin(seconds * .25 + flake.phase) * 10;
+      const y = modulo(flake.y * (viewportHeight + 40) + seconds * flake.speed, viewportHeight + 40) - 20;
+      const r = flake.radius;
+      skyContext.beginPath();
+      skyContext.moveTo(x, y - r * .12);
+      skyContext.bezierCurveTo(x - r * .75, y - r, x - r * 1.4, y + r * .10, x, y + r);
+      skyContext.bezierCurveTo(x + r * 1.4, y + r * .10, x + r * .75, y - r, x, y - r * .12);
+      skyContext.closePath();
+      skyContext.fillStyle = `rgba(255, 117, 184, ${flake.opacity * .45})`;
+      skyContext.strokeStyle = `rgba(255, 152, 202, ${flake.opacity})`;
+      skyContext.lineWidth = .9;
+      skyContext.fill();
+      skyContext.stroke();
+    }
   }
 
   function rotation(seconds) {
-    // Five seconds front-on, a complete eased 360° turn, then three seconds front-on.
-    const progress = clamp((modulo(seconds, 24) - 5) / 16, 0, 1);
+    // Eight seconds front-on, a slow 36-second turn, eight seconds after returning.
+    const progress = clamp((modulo(seconds, 52) - 8) / 36, 0, 1);
     return smoothstep(progress) * Math.PI * 2;
+  }
+
+  function flashStrength(seconds, x) {
+    if (still) return 0;
+    const cycle = modulo(seconds, 52);
+    const left = Math.exp(-(((cycle - 4.8) / .32) ** 2)) * Math.exp(-(((x + .62) / .32) ** 2));
+    const center = Math.exp(-(((cycle - 6.3) / .38) ** 2)) * Math.exp(-((x / .36) ** 2));
+    return Math.max(left, center);
+  }
+
+  function hideBackgroundBehindHeart(items, cell, rowSpacing) {
+    // Opaque silhouette for the background only: affectionate words, snow and
+    // hearts pass BEHIND the transparent code shell rather than across its text.
+    const scanlines = new Map();
+    for (const item of items) {
+      if (!scanlines.has(item.y)) scanlines.set(item.y, []);
+      scanlines.get(item.y).push(item.x);
+    }
+    skyContext.save();
+    skyContext.globalCompositeOperation = "destination-out";
+    skyContext.fillStyle = "#000";
+    for (const [y, positions] of scanlines) {
+      positions.sort((a, b) => a - b);
+      let start = positions[0];
+      let end = start;
+      const erase = () => skyContext.fillRect(heartBounds.left + start - cell * .6, heartBounds.top + y - rowSpacing * .55, end - start + cell * 1.2, rowSpacing * 1.1);
+      for (let index = 1; index < positions.length; index++) {
+        if (positions[index] - end > cell * 2.2) { erase(); start = positions[index]; }
+        end = positions[index];
+      }
+      erase();
+    }
+    skyContext.restore();
   }
 
   function paint(time) {
@@ -177,41 +251,69 @@
     context.textAlign = "center";
     context.textBaseline = "middle";
     const projected = [];
+    const rear = [];
     const screenCell = fontSize * .602;
     for (const row of rows) {
       const shift = Math.floor(seconds * row.speed);
       const textureTurn = Math.round(yaw / (Math.PI * 2) * row.tape.length);
       const visibleCells = new Map();
+      const rearCells = new Map();
       for (const point of row.points) {
         for (const side of [-1, 1]) {
           const z = point.z * side;
           const x = point.x * cosY + z * sinY;
           const depth = -point.x * sinY + z * cosY;
           const cell = Math.round(x * scale / screenCell);
-          const previous = visibleCells.get(cell);
-          // One front-facing glyph per screen cell: the back and compressed edges
-          // cannot overprint the visible letters, even when the heart is side-on.
-          if (previous && previous.depth >= depth) continue;
           const facing = clamp(side * cosY + point.x * sinY * .6, 0, 1);
           const character = row.tape[modulo(cell + row.offset + shift + textureTurn, row.tape.length)];
-          visibleCells.set(cell, {
+          const candidate = {
             point, character, depth, x: centerX + cell * screenCell,
             y: centerY - (point.y - modelCenterY) * scale,
             facing, phase: row.phase,
+          };
+          const previous = visibleCells.get(cell);
+          if (!previous || previous.depth < depth) visibleCells.set(cell, candidate);
+          const back = rearCells.get(cell);
+          if (!back || back.depth > depth) rearCells.set(cell, {
+            ...candidate,
+            character: row.tape[modulo(cell + row.offset + shift - textureTurn + 37, row.tape.length)],
           });
         }
       }
       projected.push(...visibleCells.values());
+      for (const [cell, back] of rearCells) {
+        if (visibleCells.get(cell).depth - back.depth > .06) rear.push(back);
+      }
     }
+    if (intro > .2) hideBackgroundBehindHeart(projected, screenCell, rowHeight * scale);
+    const turning = Math.abs(sinY);
+    context.font = `400 ${(fontSize * .82).toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
+    context.fillStyle = "#f56cbf";
+    context.globalAlpha = (.025 + turning * .16) * intro;
+    context.shadowColor = "#ed439d";
+    context.shadowBlur = 2;
+    for (const item of rear) context.fillText(item.character, item.x, item.y + fontSize * .20);
+    context.shadowBlur = 0;
     projected.sort((a, b) => a.depth - b.depth);
+    let lastWord = null;
     for (const item of projected) {
-      const shimmer = .94 + Math.sin(seconds * 1.1 + item.phase) * .06;
-      const hue = 342 + (item.point.y - modelCenterY) * 17 + Math.sin(seconds * .4 + item.phase) * 5;
-      const lightness = 56 + item.facing * 7 + Math.sin(item.phase + seconds * .7) * 3;
-      context.globalAlpha = (.32 + item.facing * .68) * shimmer * intro;
-      context.fillStyle = item.point.highlight && item.facing > .6 ? "#ffe2ee" : `hsl(${hue.toFixed(0)} 100% ${lightness.toFixed(0)}%)`;
+      const isWord = !/^\d$/.test(item.character);
+      if (lastWord !== isWord) {
+        context.font = `${isWord ? 700 : 500} ${fontSize.toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
+        lastWord = isWord;
+      }
+      const flash = flashStrength(seconds, (item.x - centerX) / scale);
+      const inner = 1 - clamp(Math.abs(item.x - centerX) / (modelRadiusX * scale), 0, 1);
+      const hollow = 1 - turning * inner * .42;
+      // Personal words keep their own pink, independent of digit shading.
+      // No random white highlights: numbers are red; names and phrases are pink.
+      context.fillStyle = isWord ? (flash > .2 ? "#ffb1e6" : "#ff91d9") : (flash > .2 ? "#ff6a7c" : "#ff344f");
+      context.globalAlpha = isWord ? (.91 + item.facing * .09) * intro : Math.min(1, (.56 + item.facing * .32 + flash * .28) * hollow) * intro;
+      context.shadowColor = isWord ? "#ff4cb4" : "#ff254b";
+      context.shadowBlur = flash * 3;
       context.fillText(item.character, item.x, item.y);
     }
+    context.shadowBlur = 0;
     context.globalAlpha = 1;
     // Only ambient light below the heart; no mirrored glyphs or artificial floor.
     root.style.setProperty("--heart-glow", String(.67 + beat * 14 + touchPulse * .15));
@@ -266,6 +368,7 @@
   window.addEventListener("pageshow", start);
   new ResizeObserver(resize).observe(canvas.parentElement);
   window.addEventListener("resize", resize, {passive: true});
+  window.addEventListener("scroll", () => { heartBounds = canvas.getBoundingClientRect(); }, {passive: true});
   resize();
   updateMessage();
   setReducedMotion(still);
