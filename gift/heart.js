@@ -249,7 +249,7 @@
     if (sparks.length > 80) sparks.splice(0, sparks.length - 80);
   }
 
-  function highlightWholeWords(items, cell, seconds) {
+  function highlightWholeWords(items, cell) {
     const scanlines = new Map();
     for (const item of items) {
       if (!scanlines.has(item.y)) scanlines.set(item.y, []);
@@ -257,31 +257,40 @@
     }
     const lines = [...scanlines.entries()].sort((a, b) => a[0] - b[0]);
     const targets = [.14, .31, .48, .65, .80];
+    const words = WORDS.map(word => word.replace(/\s/g, ""));
     for (let slot = 0; slot < targets.length; slot++) {
       const line = lines[Math.floor((lines.length - 1) * targets[slot])]?.[1];
       if (!line) continue;
       line.sort((a, b) => a.x - b.x);
-      const word = WORDS[(Math.floor(seconds / 14) + slot * 2) % WORDS.length].replace(/\s/g, "");
-      const characters = Array.from(word);
+      const segments = [];
       let segment = [];
-      let best = [];
       for (const item of line) {
         if (segment.length && item.x - segment[segment.length - 1].x > cell * 1.2) {
-          if (segment.length > best.length) best = segment;
+          segments.push(segment);
           segment = [];
         }
         segment.push(item);
       }
-      if (segment.length > best.length) best = segment;
-      // Highlight only complete words that fit; never show a pink cut-off fragment.
-      if (best.length < characters.length + 2) continue;
-      const travel = .5 + Math.sin(seconds * .14 + slot * 1.7) * .42;
-      const start = 1 + Math.floor((best.length - characters.length - 2) * travel);
-      for (let index = 0; index < characters.length; index++) {
-        const item = best[start + index];
-        item.character = characters[index];
+      if (segment.length) segments.push(segment);
+      let best = null;
+      for (const run of segments) {
+        const text = run.map(item => item.character).join("");
+        for (const word of words) {
+          let start = text.indexOf(word);
+          while (start !== -1) {
+            const characters = run.slice(start, start + word.length);
+            const distance = Math.abs((characters[0].x + characters[characters.length - 1].x) / 2 - width / 2);
+            if (!best || distance < best.distance) best = {characters, word, distance};
+            start = text.indexOf(word, start + 1);
+          }
+        }
+      }
+      // Color an existing complete word in the tape. Its letters, positions,
+      // speed and typeface remain exactly the same as the surrounding stream.
+      if (!best) continue;
+      for (const item of best.characters) {
         item.emphasis = slot;
-        item.word = word;
+        item.word = best.word;
       }
     }
   }
@@ -338,7 +347,7 @@
       }
       projected.push(...visibleCells.values());
     }
-    highlightWholeWords(projected, screenCell, seconds);
+    highlightWholeWords(projected, screenCell);
     projected.sort((a, b) => a.depth - b.depth);
     for (const item of projected) {
       const shimmer = .94 + Math.sin(seconds * 1.1 + item.phase) * .06;
@@ -346,8 +355,7 @@
       const lightness = 56 + item.facing * 7 + Math.sin(item.phase + seconds * .7) * 3;
       const emphasized = item.emphasis !== undefined;
       const flash = flashStrength(seconds, (item.x - centerX) / scale);
-      context.font = `${emphasized ? 600 : 500} ${fontSize.toFixed(2)}px "SFMono-Regular", Consolas, "Liberation Mono", monospace`;
-      context.globalAlpha = emphasized ? intro : Math.min(1, (.32 + item.facing * .68) * shimmer + flash * .15) * intro;
+      context.globalAlpha = Math.min(1, (.32 + item.facing * .68) * shimmer + flash * .15) * intro;
       context.fillStyle = emphasized ? "#ff91d0" : item.point.highlight && item.facing > .6 ? "#ffe2ee" : `hsl(${hue.toFixed(0)} 100% ${lightness.toFixed(0)}%)`;
       context.fillText(item.character, item.x, item.y);
     }
