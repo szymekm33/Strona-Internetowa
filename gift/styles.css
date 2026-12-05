@@ -101,6 +101,8 @@ body::after {
 }
 .message-measure { display: block; visibility: hidden; padding: 4px 8px; }
 .message-live { position: absolute; inset: 0; }
+.message-tail { display: inline-block; white-space: nowrap; }
+.mobile-message-break { display: none; }
 .message-ink {
   padding: 4px 8px;
   border-radius: 6px;
@@ -121,6 +123,12 @@ body::after {
 .is-still .cursor { animation: none; opacity: .8; }
 @keyframes cursor-blink { 0%, 46%, 100% { opacity: 1; } 47%, 96% { opacity: 0; } }
 .noscript-note { text-align: center; font-size: 1.5rem; color: #ff8cb9; }
+@media (max-width: 600px) {
+  .message-final-word > .mobile-message-break { display: initial; }
+}
+@media (max-width: 360px) {
+  .message { font-size: clamp(.75rem, 4.15vw, 1rem); }
+}
 @media (max-height: 450px) and (orientation: landscape) {
   .gift { padding: 8px 12px 12px; }
   .scene { height: 77vh; height: 77svh; }

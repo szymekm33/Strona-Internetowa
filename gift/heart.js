@@ -8,6 +8,7 @@
   const context = canvas.getContext("2d");
   const skyContext = sky.getContext("2d");
   const typed = document.getElementById("typed");
+  const typedTail = document.getElementById("typed-tail");
   const messageHeading = typed.closest("h1");
   const messageInk = typed.closest(".message-ink");
   const scene = canvas.parentElement;
@@ -72,7 +73,12 @@
           if (surface(x, y, middle) > 0) upper = middle;
           else lower = middle;
         }
-        points.push({x, y, z: lower, column, highlight: random() > .955});
+        // Stable scattered origins, without consuming the stream's random seed.
+        const noise = value => modulo(Math.sin(value) * 43758.5453, 1);
+        points.push({x, y, z: lower, column, highlight: random() > .955,
+          originX: noise(rowIndex * 127.1 + column * 311.7),
+          originY: noise(rowIndex * 269.5 + column * 183.3),
+        });
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
         modelRadiusX = Math.max(modelRadiusX, Math.hypot(x, lower));
@@ -366,7 +372,8 @@
     const seconds = still ? 0 : time / 1000;
     paintSky(seconds);
     context.clearRect(0, 0, width, height);
-    const intro = still ? 1 : smoothstep(clamp(time / 1300, 0, 1));
+    // The original entrance: scattered code gathers into the heart once on load.
+    const intro = still ? 1 : 1 - (1 - clamp(time / 1550, 0, 1)) ** 3;
     const beatPhase = modulo(seconds, 2.4) / 2.4;
     const beat = still ? 0 : Math.exp(-(((beatPhase - .16) / .07) ** 2)) * .018 + Math.exp(-(((beatPhase - .31) / .09) ** 2)) * .009;
     const yaw = rotation(seconds);
@@ -414,12 +421,20 @@
       }
       projected.push(...visibleCells.values());
     }
+    highlightWholeWords(projected, screenCell);
+    if (intro < 1) {
+      for (const item of projected) {
+        const originX = padding + item.point.originX * (width - 2 * padding);
+        const originY = padding + item.point.originY * (height - 2 * padding);
+        item.x = originX + (item.x - originX) * intro;
+        item.y = originY + (item.y - originY) * intro;
+      }
+    }
     if (intro > .02) maskBackground(projected, screenCell, rowHeight * scale);
     const floorY = Math.min(height - 13, centerY + modelRadiusY * scale + Math.max(14, height * .028));
     scene.style.setProperty("--floor-y", `${floorY.toFixed(2)}px`);
     scene.style.setProperty("--floor-width", `${(modelRadiusX * scale * 1.12).toFixed(2)}px`);
     scene.style.setProperty("--floor-opacity", String(intro * (.50 + Math.sin(seconds * .8) * .06 + beat * 2)));
-    highlightWholeWords(projected, screenCell);
     projected.sort((a, b) => a.depth - b.depth);
     for (const item of projected) {
       const shimmer = .94 + Math.sin(seconds * 1.1 + item.phase) * .06;
@@ -443,7 +458,12 @@
       lastMessageIndex = state.index;
     }
     if (state.text !== lastMessageText) {
-      typed.textContent = state.text;
+      // Keep the last visible word and cursor inseparable while typing/deleting.
+      const split = state.text.lastIndexOf(" ") + 1;
+      typed.textContent = state.text.slice(0, split);
+      typedTail.textContent = state.text.slice(split);
+      const finalWordStart = MESSAGES[1].lastIndexOf(" ") + 1;
+      messageInk.classList.toggle("message-final-word", state.index === 1 && state.text.length >= finalWordStart);
       lastMessageText = state.text;
       textBoundsDirty = true;
     }
