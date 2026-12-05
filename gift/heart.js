@@ -1,13 +1,16 @@
 (() => {
   "use strict";
 
-  const MESSAGE = "see you soon here my darling ;)";
+  const MESSAGES = ["see you soon here my darling ;)", "love u my little princess Olivia hihi"];
   const WORDS = ["Oliwusia", "Szymek", "razem.", "kocham Cię", "nasza wspólna przestrzeń", "KC<3", "Oliweńcia", "słoneczko", "skarb"];
   const canvas = document.getElementById("heart");
   const sky = document.getElementById("sky");
   const context = canvas.getContext("2d");
   const skyContext = sky.getContext("2d");
   const typed = document.getElementById("typed");
+  const messageHeading = typed.closest("h1");
+  const messageInk = typed.closest(".message-ink");
+  const scene = canvas.parentElement;
   const root = document.documentElement;
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   if (!context || !skyContext) return;
@@ -37,8 +40,11 @@
   let lastPaint = -Infinity;
   let frame = 0;
   let still = preference.matches;
-  let typedCount = -1;
-  let messageComplete = still;
+  let lastMessageText = null;
+  let lastMessageIndex = -1;
+  let heartBounds = {left: 0, top: 0};
+  let textBounds = [];
+  let textBoundsDirty = true;
   let touchPulse = 0;
   let lastPhysicsAt = 0;
   const pointer = {x: 0, y: 0, active: false};
@@ -96,15 +102,44 @@
     speed: 24 + random() * 20, radius: 4 + random() * 5,
     opacity: .18 + random() * .20,
   }));
-  const typingTimes = [];
-  let typingTime = 1100;
-  for (const letter of MESSAGE) {
-    typingTime += letter === " " ? 65 : 75 + random() * 85;
-    typingTimes.push(typingTime);
+  const messagePlans = MESSAGES.map(text => {
+    const letters = Array.from(text);
+    let duration = 0;
+    const times = letters.map(letter => {
+      duration += letter === " " ? 65 : 75 + random() * 65;
+      return duration;
+    });
+    const holdEnd = duration + 3000;
+    const eraseEnd = holdEnd + letters.length * 42;
+    return {letters, times, typingEnd: duration, holdEnd, eraseEnd, duration: eraseEnd + 600};
+  });
+  const messageCycleDuration = messagePlans.reduce((total, plan) => total + plan.duration, 0);
+
+  function messageStateAt(time) {
+    if (still) return {index: 0, text: MESSAGES[0], phase: "hold"};
+    if (time < 1100) return {index: 0, text: "", phase: "waiting"};
+    let position = modulo(time - 1100, messageCycleDuration);
+    for (let index = 0; index < messagePlans.length; index++) {
+      const plan = messagePlans[index];
+      if (position >= plan.duration) { position -= plan.duration; continue; }
+      if (position < plan.typingEnd) {
+        const count = plan.times.filter(at => position >= at).length;
+        return {index, text: plan.letters.slice(0, count).join(""), phase: "typing"};
+      }
+      if (position < plan.holdEnd) return {index, text: MESSAGES[index], phase: "hold"};
+      if (position < plan.eraseEnd) {
+        const count = Math.max(0, plan.letters.length - Math.floor((position - plan.holdEnd) / 42));
+        return {index, text: plan.letters.slice(0, count).join(""), phase: "deleting"};
+      }
+      return {index, text: "", phase: "waiting"};
+    }
+    return {index: 0, text: "", phase: "waiting"};
   }
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
+    heartBounds = bounds;
+    textBoundsDirty = true;
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
     viewportWidth = window.innerWidth;
@@ -295,6 +330,38 @@
     }
   }
 
+  function maskBackground(items, cell, rowSpacing) {
+    // Canvas characters have transparent gaps: erase background particles from
+    // the whole projected shell, including gaps BETWEEN its letters and rows.
+    const scanlines = new Map();
+    for (const item of items) {
+      if (!scanlines.has(item.y)) scanlines.set(item.y, []);
+      scanlines.get(item.y).push(item);
+    }
+    skyContext.save();
+    skyContext.globalCompositeOperation = "destination-out";
+    skyContext.fillStyle = "#000";
+    for (const [y, line] of scanlines) {
+      const groups = line[0].point.y > 1 ? [line.filter(item => item.point.x < 0), line.filter(item => item.point.x >= 0)] : [line];
+      const ranges = groups.filter(group => group.length).map(group => ({
+        left: Math.min(...group.map(item => item.x)) - cell * .62,
+        right: Math.max(...group.map(item => item.x)) + cell * .62,
+      })).sort((a, b) => a.left - b.left);
+      if (ranges.length === 2 && ranges[0].right >= ranges[1].left) {
+        ranges[0].right = Math.max(ranges[0].right, ranges[1].right);
+        ranges.pop();
+      }
+      for (const range of ranges) skyContext.fillRect(heartBounds.left + range.left, heartBounds.top + y - rowSpacing * .55, range.right - range.left, rowSpacing * 1.1);
+    }
+    if (textBoundsDirty) {
+      textBounds = Array.from(messageInk.getClientRects());
+      textBoundsDirty = false;
+    }
+    // Inline rectangles follow both typing and deletion, including wrapped lines.
+    for (const bounds of textBounds) skyContext.fillRect(bounds.left - 3, bounds.top - 3, bounds.width + 6, bounds.height + 6);
+    skyContext.restore();
+  }
+
   function paint(time) {
     const seconds = still ? 0 : time / 1000;
     paintSky(seconds);
@@ -347,6 +414,11 @@
       }
       projected.push(...visibleCells.values());
     }
+    if (intro > .02) maskBackground(projected, screenCell, rowHeight * scale);
+    const floorY = Math.min(height - 13, centerY + modelRadiusY * scale + Math.max(14, height * .028));
+    scene.style.setProperty("--floor-y", `${floorY.toFixed(2)}px`);
+    scene.style.setProperty("--floor-width", `${(modelRadiusX * scale * 1.12).toFixed(2)}px`);
+    scene.style.setProperty("--floor-opacity", String(intro * (.50 + Math.sin(seconds * .8) * .06 + beat * 2)));
     highlightWholeWords(projected, screenCell);
     projected.sort((a, b) => a.depth - b.depth);
     for (const item of projected) {
@@ -365,12 +437,17 @@
   }
 
   function updateMessage() {
-    const count = still || messageComplete ? MESSAGE.length : typingTimes.filter(time => elapsed >= time).length;
-    if (count === MESSAGE.length) messageComplete = true;
-    if (count === typedCount) return;
-    typedCount = count;
-    typed.textContent = MESSAGE.slice(0, count);
-    root.classList.toggle("is-typing", count < MESSAGE.length);
+    const state = messageStateAt(elapsed);
+    if (state.index !== lastMessageIndex) {
+      messageHeading.setAttribute("aria-label", MESSAGES[state.index]);
+      lastMessageIndex = state.index;
+    }
+    if (state.text !== lastMessageText) {
+      typed.textContent = state.text;
+      lastMessageText = state.text;
+      textBoundsDirty = true;
+    }
+    root.classList.toggle("is-typing", state.phase === "typing" || state.phase === "deleting");
   }
 
   function animate(now) {
@@ -384,8 +461,8 @@
       touchPulse *= .91;
       advanceParticles(Math.min((elapsed - lastPhysicsAt) / 1000, .08), elapsed / 1000);
       lastPhysicsAt = elapsed;
-      paint(elapsed);
       updateMessage();
+      paint(elapsed);
     }
     frame = requestAnimationFrame(animate);
   }
@@ -401,7 +478,7 @@
     root.classList.toggle("is-still", still);
     cancelAnimationFrame(frame);
     frame = 0;
-    if (still) { paint(2000); updateMessage(); }
+    if (still) { updateMessage(); paint(2000); }
     else start();
   }
 
@@ -423,6 +500,10 @@
   window.addEventListener("pageshow", start);
   new ResizeObserver(resize).observe(canvas.parentElement);
   window.addEventListener("resize", resize, {passive: true});
+  window.addEventListener("scroll", () => {
+    heartBounds = canvas.getBoundingClientRect();
+    textBoundsDirty = true;
+  }, {passive: true});
   resize();
   updateMessage();
   setReducedMotion(still);
