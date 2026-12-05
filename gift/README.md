@@ -32,8 +32,8 @@ Na Windows zamiast `python` można użyć `py`.
 
 Strona jest publikowana pod adresem `https://razem.usermd.net`. W menedżerze plików katalog to `domains/razem.usermd.net/public_html`.
 
-Przed aktualizacją zachowaj poprzednią wersję. Wgraj **trzy pliki**: `index.html`, `styles.css`, `heart.js`, z zastąpieniem obecnych. Po wgraniu sprawdź nazwy: menedżer potrafi utworzyć `index-1.html` zamiast zastąpić istniejący plik. Strona główna musi nazywać się `index.html`.
+Wersję 6 opublikowano i sprawdzono na hostingu. Aby zachować starsze pliki, animacja i style działają tam jako `heart-v6.js` oraz `styles-v6.css`, a aktywny `index.html` odwołuje się do tych nazw z `?v=6`. W repozytorium pozostają standardowe nazwy `heart.js` i `styles.css` do podglądu lokalnego.
 
-Odnośniki do stylów i skryptu mają oznaczenie wersji `?v=6`, aby odświeżyć pamięć podręczną po aktualizacji. Po kolejnych zmianach zwiększ tę wersję w HTML.
+Przy kolejnej aktualizacji zachowaj poprzednią wersję i najpierw wgraj skrypt oraz style pod nowymi, jednoznacznymi nazwami. Dopiero po ich wgraniu zaktualizuj odnośniki w aktywnym `index.html` przez edytor, bez przenoszenia lub usuwania pliku głównego. Menedżer potrafi utworzyć `index-1.html` przy konflikcie, dlatego samo wysłanie plików nie oznacza aktualizacji strony głównej. Zwiększ oznaczenie wersji i sprawdź animację pod docelowym HTTPS.
 
 Zapowiedź otwiera się bez logowania, nie korzysta z danych prywatnej aplikacji. Publikacja kalendarza i logowania pozostaje osobnym etapem. QR do prezentu powinien prowadzić do docelowego adresu HTTPS, po sprawdzeniu go na telefonie.
