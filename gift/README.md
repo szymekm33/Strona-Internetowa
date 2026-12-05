@@ -34,7 +34,7 @@ Na Windows zamiast `python` można użyć `py`.
 
 Strona jest publikowana pod adresem `https://razem.usermd.net`. W menedżerze plików katalog to `domains/razem.usermd.net/public_html`.
 
-Na hostingu opublikowano i sprawdzono wersję 6; publikacja wersji 7 pozostaje do potwierdzenia. Aby zachować starsze pliki, animacja i style działają tam jako `heart-v6.js` oraz `styles-v6.css`, a aktywny `index.html` odwołuje się do tych nazw z `?v=6`. W repozytorium pozostają standardowe nazwy `heart.js` i `styles.css` do podglądu lokalnego.
+Wersję 7 opublikowano i sprawdzono na hostingu 2026-12-05. Aby zachować starsze pliki, animacja i style działają tam jako `heart-v7.js` oraz `styles-v7.css`, a aktywny `index.html` odwołuje się do tych nazw z `?v=7`. W repozytorium pozostają standardowe nazwy `heart.js` i `styles.css` do podglądu lokalnego.
 
 Przy kolejnej aktualizacji zachowaj poprzednią wersję i najpierw wgraj skrypt oraz style pod nowymi, jednoznacznymi nazwami. Dopiero po ich wgraniu zaktualizuj odnośniki w aktywnym `index.html` przez edytor, bez przenoszenia lub usuwania pliku głównego. Menedżer potrafi utworzyć `index-1.html` przy konflikcie, dlatego samo wysłanie plików nie oznacza aktualizacji strony głównej. Zwiększ oznaczenie wersji i sprawdź animację pod docelowym HTTPS.
 
