@@ -1,5 +1,7 @@
 # Specyfikacja funkcjonalna
 
+**Aktualizacja 2026-12-11:** stan implementacji i kolejność dalszych prac opisano w [CURRENT_STATE.md](CURRENT_STATE.md). Ten dokument zawiera wymagania produktu, nie deklarację gotowości funkcji.
+
 Aktualne wymagania i kolejność wdrożenia kalendarza opisuje [plan kalendarza](kalendarz/KALENDARZ_WDROZENIE.md). W zakresie kalendarza zastępuje wcześniejsze ustalenia w tym dokumencie.
 
 Stan na 2026-10-31. Dokument zbiera ustalenia produktu. Szczegóły techniczne i nierozstrzygnięte zachowania oznaczono osobno.

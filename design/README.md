@@ -1,11 +1,10 @@
-# Wzorzec wyglądu z czatu „Wygląd i obsługa”
+# Referencje wizualne
 
-Tu należy umieścić **oryginalny** zaakceptowany prototyp interfejsu:
+Aktualny zatwierdzony wygląd opisuje [stan projektu](../docs/CURRENT_STATE.md). Implementacja React/CSS i bieżące decyzje mają pierwszeństwo nad dawnymi prototypami w zakresie zmienionych elementów.
 
-`design/razem-prototyp-v2.html`
+- reference/razem-kalendarz-widok-dnia-v12.html — oryginalny prototyp kalendarza v12, zachowany bez zmian.
+- reference/razem-kalendarz-prototyp.html — wcześniejszy prototyp kalendarza.
+- reference/razem-prototyp-v2.html oraz razem-prototyp-v2.html — wcześniejszy ogólny prototyp; paleta nie jest już aktualna.
+- SPECYFIKACJA_UI_UX_V2.md — historyczny kontrakt v2, przydatny dla niezmienionych interakcji.
 
-Plik powstał w osobnym czacie ChatGPT; nie był jeszcze dostępny w repozytorium podczas tworzenia tej instrukcji. Nie zastępuj go rekonstrukcją ani innym HTML-em pod tą samą nazwą.
-
-Po wklejeniu pliku: sprawdź, czy nie zawiera prywatnych danych i sekretów, wykonaj commit i push. Codex ma przeczytać ten plik oraz `docs/UI_UX.md` przed odwzorowywaniem wyglądu i animacji w React/Next.js.
-
-To wyłącznie prototyp wizualny — brak trwałej bazy danych i logowania. Nie używaj go zamiast produkcyjnej aplikacji.
+Prototypy HTML nie są aplikacją produkcyjną i nie zastępują PHP ani bazy. Nie wpisuj do nich rzeczywistych danych lub sekretów.

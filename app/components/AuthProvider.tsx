@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
+import TypingCrumb from "./TypingCrumb";
 import LoginHearts from "./LoginHearts";
 import { names } from "../kalendarz/calendar";
 import type { Command, Session } from "../kalendarz/calendar";
@@ -142,15 +143,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const currentPage = ({ "/": "Start", "/kalendarz": "Kalendarz", "/wspomnienia": "Wspomnienia", "/cele": "Cele i marzenia", "/wyjazdy": "Wyjazdy", "/poczta": "Nasza poczta", "/powiadomienia": "Powiadomienia", "/ustawienia": "Ustawienia" } as Record<string, string>)[pathname];
     return (
         <AuthContext.Provider value={{ session, mutate, busy }}>
-            <Sidebar />
+            {pathname === "/kalendarz" ? (
+                <div className="calendar-navigation"><Sidebar /></div>
+            ) : <Sidebar />}
             <div className="page-content ml-[76px] flex flex-1 flex-col">
-                <header className="site-account">
-                    <span>razem.<span className="site-crumb"> / {currentPage ?? "Nasza strona"}</span></span>
+                {pathname !== "/kalendarz" && <header className="site-account">
+                    <TypingCrumb key={pathname} page={currentPage ?? "Nasza strona"} />
                     <div>
                         <span>{names[String(session.user) as "1" | "2"]}</span>
                         <button type="button" disabled={busy} onClick={() => void mutate({ action: "logout" }).catch((err: Error) => setError(err.message))}>Wyloguj</button>
                     </div>
-                </header>
+                </header>}
                 {error && <p className="site-error" role="alert">{error}</p>}
                 {children}
             </div>

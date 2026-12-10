@@ -1,5 +1,7 @@
 # Decyzje i kwestie otwarte
 
+**Aktualizacja 2026-12-11:** decyzja D-007 o palecie została zastąpiona przez malinowo-różowy motyw, opisany w [CURRENT_STATE.md](CURRENT_STATE.md). Starsze decyzje pozostają zapisem historycznym; wdrożenie MyDevil i dalsze moduły nadal przed nami.
+
 Aktualne wymagania i kolejność wdrożenia kalendarza opisuje [plan kalendarza](kalendarz/KALENDARZ_WDROZENIE.md). W zakresie kalendarza zastępuje wcześniejsze ustalenia w tym dokumencie.
 
 Stan na 2026-10-31. Odróżniamy ustalenia produktu od roboczej kolejności implementacji.

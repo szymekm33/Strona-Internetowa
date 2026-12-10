@@ -2,23 +2,29 @@
 
 import { useState } from "react";
 import { useAuth } from "../components/AuthProvider";
+import AddMenu from "./AddMenu";
+import TypingCrumb from "../components/TypingCrumb";
+import EventSearch from "./EventSearch";
+import Dialog from "./Dialog";
 import EventDialog from "./EventDialog";
 import { Availability, Universities } from "./CalendarTools";
 import { DayView, Icon, MonthView, WeekView } from "./CalendarViews";
-import { calendars, displayDate, included, newSlot, shift, today, weekOf } from "./calendar";
+import { calendars, displayDate, included, names, newSlot, shift, today, weekOf } from "./calendar";
 import type { Calendar, Command, Entry, Slot, View } from "./calendar";
 import "./day.css";
 import "./calendar.css";
 import "./workspace.css";
+import "./v12.css";
 
-type Panel = { type: "event"; slot: Slot; entry?: Entry } | { type: "availability" | "universities" };
+type Panel = { type: "event"; slot: Slot; entry?: Entry } | { type: "availability" | "universities" | "account" | "search" };
 export default function CalendarPage() {
-    const { session, mutate: mutateSession } = useAuth();
+    const { session, mutate: mutateSession, busy } = useAuth();
     const [notice, setNotice] = useState("");
+    const [accountError, setAccountError] = useState("");
     const [view, setView] = useState<View>("day");
     const [date, setDate] = useState(today);
     const [panel, setPanel] = useState<Panel | null>(null);
-    const [filters, setFilters] = useState<Calendar[]>([]);
+    const [source, setSource] = useState<Calendar | "all">("all");
     const [highlight, setHighlight] = useState(true);
     const [planning, setPlanning] = useState<"ur" | "uken" | null>(null);
     async function mutate(command: Command) {
@@ -39,43 +45,42 @@ export default function CalendarPage() {
     const data = session.calendar!;
 
     const all = data.events.filter((e) => included(data, e));
-    const events = all.filter((e) => !filters.length || filters.includes(e.calendar));
+    const events = source === "all" ? all : all.filter((e) => e.calendar === source);
+    const person = session.user === 2 ? "2" : "1";
     const days = weekOf(date);
-    const period =
-        view === "week"
-            ? displayDate(days[0], { day: "numeric", month: "short" }) +
-              " – " +
-              displayDate(days[6], { day: "numeric", month: "short", year: "numeric" })
-            : displayDate(date, view === "month" ? { month: "long", year: "numeric" } : undefined);
-    function toggle(c: Calendar) {
-        setFilters((current) => {
-            const next = current.includes(c) ? current.filter((item) => item !== c) : [...current, c];
-            return next.length === Object.keys(calendars).length ? [] : next;
-        });
+    let period = displayDate(date, view === "month" ? { month: "long", year: "numeric" } : undefined);
+    if (view === "week") {
+        const [first, last] = [days[0], days[6]];
+        period = first.slice(0, 7) === last.slice(0, 7)
+            ? Number(first.slice(8)) + "–" + displayDate(last, { day: "numeric", month: "long", year: "numeric" })
+            : displayDate(first, { day: "numeric", month: "short" }) + " – " +
+              displayDate(last, { day: "numeric", month: "short", year: "numeric" });
     }
     return (
         <main className="calendar-app" lang="pl">
+            <header className="calendar-topbar">
+                <TypingCrumb page="Kalendarz" />
+                <button
+                    className="account-button"
+                    type="button"
+                    aria-label={"Konto, " + names[person]}
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                        setAccountError("");
+                        setPanel({ type: "account" });
+                    }}
+                >
+                    <span className={"avatar " + (person === "2" ? "oliwia" : "")} aria-hidden="true">
+                        {names[person][0]}
+                    </span>
+                </button>
+            </header>
             <header className="pagehead">
                 <div>
                     <h1 className="headline">
-                        Kalendarz <Icon name="sparkles" />
+                        Kalendarz <span className="title-hearts" aria-hidden="true">♡<span>♡</span></span>
                     </h1>
                     <p className="description">Nasz wspólny plan tygodnia.</p>
-                </div>
-                <div className="header-actions">
-                    <button className="btn soft" onClick={() => setPanel({ type: "universities" })}>
-                        <Icon name="book" small /> Uczelnie
-                    </button>
-                    <button
-                        className="btn pink"
-                        onClick={() =>
-                            create(
-                                planning ? { ...newSlot(date, "2", 8, planning), repeat: 7 } : newSlot(date),
-                            )
-                        }
-                    >
-                        <Icon name="plus" small /> Dodaj wydarzenie
-                    </button>
                 </div>
             </header>
             <div className="calendar-top">
@@ -91,6 +96,14 @@ export default function CalendarPage() {
                         </button>
                     ))}
                 </div>
+                <label className="source-picker">
+                    <Icon name="calendar" small />
+                    <select aria-label="Kalendarz" value={source} onChange={(e) => setSource(e.target.value as Calendar | "all")}>
+                        <option value="all">Wszystkie</option>
+                        {Object.entries(calendars).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    </select>
+                </label>
+                <div className="calendar-right-controls">
                 <div className="date-nav">
                     <button
                         className="arrow-btn"
@@ -100,7 +113,7 @@ export default function CalendarPage() {
                         <Icon name="chevron-left" small />
                     </button>
                     <span className="date-title" aria-live="polite">
-                        {period}
+                        {period.charAt(0).toUpperCase() + period.slice(1)}
                     </span>
                     <button
                         className="arrow-btn"
@@ -113,44 +126,17 @@ export default function CalendarPage() {
                         Dzisiaj
                     </button>
                 </div>
-            </div>
-            <div className="legend">
-                {["Szymek", "Oliwusia", "Razem", "Ważne"].map((n, i) => (
-                    <span className="legend-chip" key={n}>
-                        {i === 3 ? (
-                            <Icon name="star" small />
-                        ) : (
-                            <i className={"legend-marker " + ["", "her", "shared"][i]} />
-                        )}
-                        {n}
-                    </span>
-                ))}
-            </div>
-            <div className="calendar-filters">
-                <strong className="filter-label">Kalendarze</strong>
                 <button
-                    className={"filter-chip " + (!filters.length ? "active" : "")}
-                    aria-pressed={!filters.length}
-                    onClick={() => setFilters([])}
-                >
-                    Wszystkie
-                </button>
-                {(Object.keys(calendars) as Calendar[]).map((c) => (
-                    <button
-                        className={"filter-chip " + (filters.includes(c) ? "active" : "")}
-                        key={c}
-                        aria-pressed={filters.includes(c)}
-                        onClick={() => toggle(c)}
-                    >
-                        {calendars[c]}
-                    </button>
-                ))}
-                <button
-                    className="btn soft small availability-button"
+                    className="btn soft availability-button"
                     onClick={() => setPanel({ type: "availability" })}
                 >
-                    <Icon name="clock" small /> Wolne razem
+                    <Icon name="heart" small /> Wolne razem
                 </button>
+                <AddMenu
+                    event={() => create(planning ? { ...newSlot(date, "2", 8, planning), repeat: 7 } : newSlot(date))}
+                    university={() => setPanel({ type: "universities" })}
+                />
+                </div>
             </div>
             {planning && (
                 <p className="plan-banner">
@@ -161,10 +147,11 @@ export default function CalendarPage() {
                 </p>
             )}
             <div className="calendar-surface">
+                {view !== "day" && <div className="calendar-search-row"><button type="button" className="btn soft calendar-search-button" aria-label="Szukaj wydarzenia" title="Szukaj wydarzenia" aria-haspopup="dialog" onClick={() => setPanel({ type: "search" })}><Icon name="search" small /></button></div>}
                 {view === "day" && (
-                    <DayView {...{ date, events, all, edit, create, planning, highlight, setHighlight }} />
+                    <DayView {...{ date, events, all, edit, create, planning, highlight, setHighlight }} search={() => setPanel({ type: "search" })} />
                 )}
-                {view === "week" && <WeekView {...{ date, events, edit, openDay, create, planning }} />}
+                {view === "week" && <WeekView {...{ date, events, all, edit, openDay, create, planning, highlight }} />}
                 {view === "month" && <MonthView {...{ date, events, edit, openDay }} pick={setDate} />}
             </div>
             <p role="status" className="state-line">
@@ -181,12 +168,7 @@ export default function CalendarPage() {
                         setDate(day);
                         setNotice("Zaktualizowano kalendarz.");
                         setPanel(null);
-                        if (calendar)
-                            setFilters((current) =>
-                                current.length && !current.includes(calendar)
-                                    ? [...current, calendar]
-                                    : current,
-                            );
+                        if (calendar && source !== "all") setSource(calendar);
                     }}
                 />
             )}
@@ -200,11 +182,32 @@ export default function CalendarPage() {
                     close={() => setPanel(null)}
                     plan={(c) => {
                         setPlanning(c);
-                        setFilters([c]);
+                        setSource(c);
                         setView("week");
                         setPanel(null);
                     }}
                 />
+            )}
+            {panel?.type === "search" && (
+                <EventSearch events={all} close={() => setPanel(null)} select={(entry) => {
+                    openDay(entry.date);
+                    if (source !== "all" && source !== entry.calendar) setSource(entry.calendar);
+                    edit(entry);
+                }} />
+            )}
+            {panel?.type === "account" && (
+                <Dialog title={names[person]} busy={busy} onClose={() => setPanel(null)}>
+                    {accountError && <p role="alert">{accountError}</p>}
+                    <footer>
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void mutateSession({ action: "logout" }).catch((error: Error) => setAccountError(error.message))}
+                        >
+                            Wyloguj
+                        </button>
+                    </footer>
+                </Dialog>
             )}
         </main>
     );

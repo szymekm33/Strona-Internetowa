@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #E9D5FF;
+  --background: #F6B4D3;
+  --workspace-background: #F6B4D3;
   --foreground: #3D185C;
 }
 
@@ -78,3 +79,34 @@ body {
     animation: none !important;
   }
 }
+
+/* Unified workspace palette; login has its own theme. */
+body:has(.page-content) { background: var(--workspace-background) fixed; }
+.typing-crumb {
+  display: inline-grid;
+  color: #854475;
+  font-size: 18px;
+  font-weight: 600;
+  min-width: 0;
+  white-space: nowrap;
+}
+.typing-crumb > span { grid-area: 1 / 1; }
+.typing-crumb-reserve { visibility: hidden; }
+.typing-crumb-spacer { margin-left: 2px; }
+.typing-crumb-cursor { margin-left: 2px; color: #B51E58; font-weight: 500; }
+.typing-crumb-cursor.finished { animation: crumb-blink .75s step-end 2; }
+@keyframes crumb-blink { 50% { opacity: 0; } }
+@media (max-width: 450px) {
+  .typing-crumb { font-size: 14px; overflow: hidden; }
+  .typing-crumb > span { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-crumb-reserve { visibility: visible; }
+  .typing-crumb-live, .typing-crumb-spacer { display: none; }
+}
+
+/* Clean, open navigation typography. */
+.sidebar .nav-label, .sidebar .mobile-menu-close > span:last-child { font-family: 'Segoe UI Variable', 'Segoe UI', Arial, sans-serif; font-size: 16px; font-weight: 400; line-height: 1.4; letter-spacing: .15px; }
+
+.sidebar .brand-name { font-family: 'Segoe UI Variable', 'Segoe UI', Arial, sans-serif; font-size: 25px; font-weight: 500; letter-spacing: 0; line-height: 1.35; }
+.sidebar .brand-name small { font-weight: 400; margin-top: 2px; }

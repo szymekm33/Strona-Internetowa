@@ -240,9 +240,6 @@
     box-shadow: 0 13px 30px #9d65c42b;
     z-index: 1;
 }
-.calendar-app .week-board:hover .week-day:not(:hover) {
-    opacity: .61;
-}
 .calendar-app .week-head {
     display: flex;
     flex-direction: column;
@@ -525,9 +522,6 @@
 .calendar-app .week-day:focus-within {
     flex: 1.45 1 0;
     border-color: #C69EF2;
-}
-.calendar-app .week-board:has(.week-day:hover) .week-day:not(:hover) {
-    opacity: .68;
 }
 .calendar-app .week-day:focus-within {
     opacity: 1 !important;
@@ -935,15 +929,6 @@
 .calendar-app .week-people b {
     display: none;
 }
-.calendar-app .timed-week .week-day:hover .week-people b,
-.calendar-app .timed-week .week-day:focus-within .week-people b {
-    display: inline;
-}
-.calendar-app .timed-week .week-day:hover,
-.calendar-app .timed-week .week-day:focus-within {
-    flex: 1.8 1 0;
-    transform: translateY(-3px);
-}
 .calendar-app .timed-week .week-all-day {
     height: 43px;
     flex: none;
@@ -1041,11 +1026,6 @@
     .calendar-app .timed-week .week-day {
         flex: 1 1 0;
     }
-    .calendar-app .timed-week .week-day:hover,
-    .calendar-app .timed-week .week-day:focus-within {
-        flex: 1 1 0;
-        transform: none;
-    }
     .calendar-app .month-cell .month-mini {
         font-size: 9px;
         padding: 1px 2px;
@@ -1116,18 +1096,4 @@
 }
 .calendar-app .week-people i {
     font-style: normal;
-}
-.calendar-app .timed-week .week-day:hover .week-people i,
-.calendar-app .timed-week .week-day:focus-within .week-people i {
-    display: none;
-}
-@media (max-width:760px) {
-    .calendar-app .timed-week .week-day:hover .week-people i,
-    .calendar-app .timed-week .week-day:focus-within .week-people i {
-        display: inline;
-    }
-    .calendar-app .timed-week .week-day:hover .week-people b,
-    .calendar-app .timed-week .week-day:focus-within .week-people b {
-        display: none;
-    }
 }

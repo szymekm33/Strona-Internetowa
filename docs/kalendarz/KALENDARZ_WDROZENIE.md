@@ -1,5 +1,9 @@
 # Wdrożenie kalendarza Razem
 
+**Aktualizacja 2026-12-11:** [aktualny stan](../CURRENT_STATE.md). Kalendarz v12 z poprawkami działa lokalnie; następny etap to przygotowanie wdrożenia MyDevil i weryfikacja produkcyjna.
+
+**Aktualizacja wyglądu 2026-12-10.** Widok v12 jest wdrożony w React i dostępny [lokalnie do oceny](http://localhost:8088/kalendarz/). Wygląd i interakcje opisują [przekazanie UI v12](WDROZENIE_UI_V12.md) i [oryginał v12](../../design/reference/razem-kalendarz-widok-dnia-v12.html). Reguły danych i dostępu opisuje ten plan.
+
 Lokalny frontend i API PHP z MariaDB są zaimplementowane. Aktualny sposób uruchomienia oraz rozmieszczenie plików na hostingu opisuje [instrukcja kalendarza](URUCHOMIENIE.md). Poniżej zachowano uzgodnioną kolejność i kryteria prac.
 
 ## Wzorzec i reguły

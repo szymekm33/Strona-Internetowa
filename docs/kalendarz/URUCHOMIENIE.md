@@ -1,5 +1,7 @@
 # Kalendarz dla dwóch osób
 
+**Aktualizacja 2026-12-11:** [stan projektu](../CURRENT_STATE.md). Instrukcja lokalna pozostaje aktualna; wdrożenie MyDevil nie zostało jeszcze wykonane.
+
 ## Na swoim komputerze
 
 W katalogu projektu uruchom Docker Desktop. Przy pierwszym pobraniu repozytorium wykonaj `npm ci`, następnie uruchom:
@@ -20,7 +22,7 @@ Kliknij puste pole w dniu lub tygodniu. Osoba, data i godzina pochodzą z wybran
 
 „Miesiąc” pokazuje liczbę wpisów i wyróżnione daty. Wybierz datę, aby zobaczyć listę lub otworzyć dzień. Filtry dotyczą wyświetlania. „Wolne razem” liczy przedziały ze wszystkich uwzględnionych wpisów oznaczonych „Zajmuje czas”, w tym całodniowych. Kliknięcie znalezionego przedziału otwiera wspólny wpis.
 
-W „Uczelnie” wybierz UR lub UKEN i „Ułóż plan tygodnia”. Kliknij godzinę Oliwusi, ustaw koniec semestru i zapisz. Możesz wybrać tydzień albo dwa tygodnie odstępu. Wybór „Tylko ten termin” pozwala przesunąć lub usunąć jeden dzień serii. „Ten i następne” liczy kolejność według pierwotnych dat terminów.
+Przycisk **+** otwiera akcje „Dodaj wydarzenie” i „Dodaj plan uczelniany”. W panelu uczelni wybierz UR lub UKEN i „Ułóż plan tygodnia”. Kliknij godzinę Oliwusi, ustaw koniec semestru i zapisz. Możesz wybrać tydzień albo dwa tygodnie odstępu. Wybór „Tylko ten termin” pozwala przesunąć lub usunąć jeden dzień serii. „Ten i następne” liczy kolejność według pierwotnych dat terminów.
 
 Dla AGH rozwiń „Pobierz lub wczytaj plan”. „Pobierz aktualny plan z AGH” pobiera subskrypcję HTTPS zapisaną w prywatnej konfiguracji; „Wczytaj plan z pliku (.ics)” wczytuje plik z komputera. Lokalnie dodaj do `.calendar-local/accounts.env` zmienną `AGH_URL` i uruchom ponownie `npm run calendar:local`. Okno importu obejmuje rok wstecz i rok do przodu. Powtórny import korzysta z UID i identyfikatora wystąpienia iCalendar. Plik scala wpisy. Odświeżenie pełnej subskrypcji dodatkowo uzgadnia przyszłe terminy w oknie importu. Historia pozostaje w bazie.
 

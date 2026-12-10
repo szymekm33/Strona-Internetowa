@@ -1,5 +1,7 @@
 # RAZEM. — kontrakt wizualny UI/UX v2.0
 
+**Referencja historyczna:** aktualna stylistyka jest opisana w [CURRENT_STATE.md](../docs/CURRENT_STATE.md); nie przywracaj dawnej palety ani typografii.
+
 **Status:** zatwierdzony projekt wizualny.  
 **Źródło prawdy:** `razem-prototyp-v2.html` (oryginalny, interaktywny prototyp zaakceptowany przez użytkownika).  
 **Cel:** przenieść wygląd prototypu do aplikacji Next.js bez zgadywania wymiarów, geometrii, kolorów czy animacji.

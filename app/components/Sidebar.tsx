@@ -17,7 +17,7 @@ function getMobileLayout() {
 }
 
 export default function Sidebar() {
-    const pathname = usePathname();
+    const pathname = usePathname().replace(/\/+$/, "") || "/";
     const navRef = useRef<HTMLElement>(null);
     const panelRef = useRef<HTMLElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -25,7 +25,7 @@ export default function Sidebar() {
     const [isMenuOpen, setMenuOpen] = useState(false);
     const isMobile = useSyncExternalStore(subscribeToMobileLayout, getMobileLayout, () => false);
     const isMobileMenuOpen = isMobile && isMenuOpen;
-    const labelClassName = "nav-label group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:delay-[90ms] text-[13px] font-[750] whitespace-nowrap -translate-x-[5px] opacity-0 transition-[opacity,translate] duration-200 ease-[ease] group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-[90ms] motion-reduce:transition-none group-aria-[current=page]/item:text-[#FFF1FF]";
+    const labelClassName = "nav-label group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:delay-[90ms] text-[16px] font-normal tracking-[0.15px] whitespace-nowrap -translate-x-[5px] opacity-0 transition-[opacity,translate] duration-200 ease-[ease] group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-[90ms] motion-reduce:transition-none group-aria-[current=page]/item:text-[#FFF1FF]";
 
     function closeMobileMenu() {
         setMenuOpen(false);
@@ -155,10 +155,10 @@ export default function Sidebar() {
     }, [isMobile, isMenuOpen]);
 
     function getTileClassName(href: string) {
-        const base = "w-[51px] h-[51px] shrink-0 flex items-center justify-center rounded-[15px] group-hover/item:scale-105 transition duration-200 ease-[ease] motion-reduce:transition-none";
+        const base = "w-[51px] h-[51px] shrink-0 flex items-center justify-center rounded-[17px] text-white group-hover/item:-translate-y-px group-active/item:translate-y-px transition duration-200 ease-[ease] motion-reduce:transition-none";
         const colors = pathname === href
-            ? "bg-[#DEC4FF] text-[#6425A6] shadow-[inset_0_0_0_1px_#CEACFF,0_5px_13px_#55249347]"
-            : "bg-[#A977F2] group-hover/item:bg-[#BE96FF] group-hover/item:shadow-[0_8px_18px_#4c19874a]";
+            ? "bg-[#A3174D] shadow-[0_3px_0_#7C1241,0_5px_8px_#7C124140,inset_0_1px_0_#ffffff66,inset_0_0_0_2px_#FFD1E4]"
+            : "bg-[#CD326B] shadow-[0_3px_0_#7C1241,0_5px_8px_#7C124133,inset_0_1px_0_#ffffff40,inset_0_0_0_1px_#ffffff24] group-hover/item:bg-[#BC255E]";
 
         return `${base} ${colors}`;
     }
@@ -180,7 +180,7 @@ export default function Sidebar() {
                         className="w-[21px] h-[21px]"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={1.85}
+                        strokeWidth={2.2}
                         strokeLinecap="round"
                         aria-hidden="true"
                     >
@@ -188,7 +188,6 @@ export default function Sidebar() {
                     </svg>
                 </button>
             </header>
-
             {isMobileMenuOpen && (
                 <button
                     type="button"
@@ -199,15 +198,15 @@ export default function Sidebar() {
                 />
             )}
 
-            <aside ref={panelRef} id="sidebar-menu" data-open={isMobileMenuOpen} inert={isMobile && !isMenuOpen} aria-hidden={isMobile && !isMenuOpen ? true : undefined} role={isMobileMenuOpen ? "dialog" : undefined} aria-modal={isMobileMenuOpen ? true : undefined} aria-label="Menu główne" className="sidebar has-[:focus-visible]:w-[252px] has-[:focus-visible]:shadow-[10px_0_50px_rgba(72,28,133,0.27)] hover:shadow-[10px_0_50px_rgba(72,28,133,0.27)] shadow-[6px_0_28px_rgba(72,28,133,0.16)] rounded-r-[24px] group flex flex-col overflow-hidden fixed hover:w-[252px] transition-[width,box-shadow] duration-300 z-50 left-0 inset-y-0 w-[76px] bg-[#8B50E6] text-white px-3 pt-[18px] pb-[15px] motion-reduce:transition-none">
+            <aside ref={panelRef} id="sidebar-menu" data-open={isMobileMenuOpen} inert={isMobile && !isMenuOpen} aria-hidden={isMobile && !isMenuOpen ? true : undefined} role={isMobileMenuOpen ? "dialog" : undefined} aria-modal={isMobileMenuOpen ? true : undefined} aria-label="Menu główne" className="sidebar has-[:focus-visible]:w-[252px] has-[:focus-visible]:shadow-[10px_0_50px_rgba(146,16,62,0.27)] hover:shadow-[10px_0_50px_rgba(146,16,62,0.27)] shadow-[6px_0_28px_rgba(146,16,62,0.16)] rounded-r-[24px] group flex flex-col overflow-hidden fixed hover:w-[252px] transition-[width,box-shadow] duration-300 z-50 left-0 inset-y-0 w-[76px] bg-[#B51E58] text-white px-3 pt-[18px] pb-[15px] motion-reduce:transition-none">
                 <div className="mb-[17px] flex h-[62px] w-[224px] shrink-0 items-center gap-3 px-[2px] whitespace-nowrap">
-                    <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[15px] bg-[#D9B9FF] text-[#7133C7] shadow-[inset_0_0_0_1px_#ffffff60]">
+                    <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[17px] bg-[#CD326B] text-white shadow-[0_3px_0_#7C1241,0_5px_8px_#7C124140,inset_0_1px_0_#ffffff66,inset_0_0_0_1px_#ffffff50]">
                         <svg
                             viewBox="0 0 24 24"
                             className="h-[33px] w-[33px]"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth={1.85}
+                            strokeWidth={2.2}
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             aria-hidden="true"
@@ -215,9 +214,9 @@ export default function Sidebar() {
                             <path d="M20.8 4.6a5.6 5.6 0 0 0-7.9 0l-.9.9-.9-.9a5.6 5.6 0 0 0-7.9 7.9l.9.9L12 21l7.9-7.6.9-.9a5.6 5.6 0 0 0 0-7.9Z" />
                         </svg>
                     </span>
-                    <div className="brand-name -translate-x-2 text-[25px] leading-[1.55] font-[850] tracking-[-1.5px] opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:delay-100 motion-reduce:transition-none">
+                    <div className="brand-name -translate-x-2 text-[25px] leading-[1.55] font-[500] tracking-[0px] opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:delay-100 motion-reduce:transition-none">
                         Razem.
-                        <small className="-mt-1 block text-[10px] font-semibold tracking-[0.5px] text-[#F1DFFF]">NASZ WSPÓLNY KĄCIK;)</small>
+                        <small className="-mt-1 block text-[10px] font-medium tracking-[0.5px] text-[#F1DFFF]">NASZ WSPÓLNY KĄCIK;)</small>
                     </div>
                 </div>
                 <nav ref={navRef} aria-label={"Menu główne"} aria-keyshortcuts="Alt+M" className="flex min-h-0 flex-1 flex-col gap-[9px] overflow-x-hidden overflow-y-auto pt-px pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>a:focus-visible]:outline-solid [&>a:focus-visible]:outline-[3px] [&>a:focus-visible]:outline-[#FD75B9] [&>a:focus-visible]:outline-offset-[-3px]">
@@ -227,15 +226,15 @@ export default function Sidebar() {
                         <span className={getTileClassName("/")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
                             >
-                            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+                            <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z" />
                             </svg>
 
                         </span>
@@ -247,10 +246,10 @@ export default function Sidebar() {
                         <span className={getTileClassName("/kalendarz")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
@@ -259,7 +258,7 @@ export default function Sidebar() {
 
 
                                 <rect x="3" y="5" width="18" height="16" rx="2" />
-                                <path d="M7 3v4M17 3v4M3 10h18M8 14h3v3H8z" />
+                                <path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2" />
                             </svg>
                         </span>
 
@@ -271,17 +270,17 @@ export default function Sidebar() {
 
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
                             >
                                 <rect x="3" y="3" width="18" height="18" rx="3" />
                                 <circle cx="8" cy="8" r="1.5" />
-                                <path d="m21 15-5-5L5 21" />
+                                <path d="m3 17 5-5 4 4 4-5 5 5" />
                             </svg>
                         </span>
                         <span className={labelClassName}>Wspomnienia</span>
@@ -292,17 +291,15 @@ export default function Sidebar() {
                         <span className={getTileClassName("/cele")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
                             >
-                                <circle cx="12" cy="12" r="9" />
-                                <circle cx="12" cy="12" r="5" />
-                                <circle cx="12" cy="12" r="1" />
+                                <path d="M20.5 10a9 9 0 1 1-6.5-6.5M16.5 11a5 5 0 1 1-3.5-3.5M12 12l8-8M17 4h3v3" />
                             </svg>
                         </span>
                         <span className={labelClassName}>Cele i marzenia</span>
@@ -312,15 +309,15 @@ export default function Sidebar() {
                         <span className={getTileClassName("/wyjazdy")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
                             >
-                                <path d="M21 3 3 10l7 3 3 7zM10 13l11-10" />
+                                <path d="m22 3-7 19-4-9-9-4 20-6ZM22 3 11 13" />
                             </svg>
                         </span>
                         <span className={labelClassName}>Wyjazdy</span>
@@ -330,10 +327,10 @@ export default function Sidebar() {
                         <span className={getTileClassName("/poczta")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
@@ -349,10 +346,10 @@ export default function Sidebar() {
                         <span className={getTileClassName("/powiadomienia")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
@@ -367,10 +364,10 @@ export default function Sidebar() {
                         <span className={getTileClassName("/ustawienia")}>
                             <svg
                                 viewBox="0 0 24 24"
-                                className="h-[26px] w-[26px]"
+                                className="h-[29px] w-[29px]"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={1.85}
+                                strokeWidth={2.2}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
@@ -395,27 +392,27 @@ export default function Sidebar() {
 
 
                     <button type="button" className="mobile-menu-close group/item shrink-0 w-[228px] h-[51px] items-center gap-[14px] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-[#FD75B9] focus-visible:outline-offset-[-3px]" onClick={closeMobileMenu}>
-                        <span className="w-[51px] h-[51px] shrink-0 flex items-center justify-center rounded-[15px] bg-[#A977F2] group-hover/item:bg-[#BE96FF]">
-                            <svg viewBox="0 0 24 24" className="w-[26px] h-[26px]" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <span className="w-[51px] h-[51px] shrink-0 flex items-center justify-center rounded-[17px] bg-[#CD326B] text-white shadow-[0_3px_0_#7C1241,0_5px_8px_#7C124133,inset_0_1px_0_#ffffff40] group-hover/item:bg-[#BC255E]">
+                            <svg viewBox="0 0 24 24" className="w-[29px] h-[29px]" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M18 6 6 18M6 6l12 12" />
                             </svg>
                         </span>
-                        <span className="text-[13px] font-[750] whitespace-nowrap">Zamknij menu</span>
+                        <span className="text-[16px] font-normal tracking-[0.15px] whitespace-nowrap">Zamknij menu</span>
                     </button>
                 </nav>
-                <div className="flex items-center gap-3 w-[225px] shrink-0 mt-[14px] border-t border-[#DBBBFF66] pt-[15px] px-[3px]">
+                <div className="flex items-center gap-3 w-[225px] shrink-0 mt-[14px] border-t border-[#FFD0E166] pt-[15px] px-[3px]">
                     <div className="flex items-center min-w-[49px] shrink-0">
 
-                        <span className="grid place-items-center w-[31px] h-[31px] rounded-full border-2 border-[#8B50E6] bg-[#DCC4FF] text-[#6834AC] text-[11px] font-[800]">
+                        <span className="grid place-items-center w-[31px] h-[31px] rounded-full border-2 border-[#B51E58] bg-[#DCC4FF] text-[#6834AC] text-[11px] font-[800]">
                         0
                         </span>
-                        <span className="-ml-[12px] grid place-items-center w-[31px] h-[31px] rounded-full border-2 border-[#8B50E6] bg-[#FFC1E2] text-[#A43F7C] text-[11px] font-[800]">
+                        <span className="-ml-[12px] grid place-items-center w-[31px] h-[31px] rounded-full border-2 border-[#B51E58] bg-[#FFC1E2] text-[#A43F7C] text-[11px] font-[800]">
                             S
                         </span>
                     </div>
 
 
-                <div className="side-signature text-[12px] font-[750] text-[#F8EEFF] opacity-0 -translate-x-[6px] transition-[opacity,translate] duration-200 ease-[ease] group-hover:opacity-100 group-hover:translate-x-0 group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-x-0 motion-reduce:transition-none">
+                <div className="side-signature text-[13px] font-medium text-[#F8EEFF] opacity-0 -translate-x-[6px] transition-[opacity,translate] duration-200 ease-[ease] group-hover:opacity-100 group-hover:translate-x-0 group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-x-0 motion-reduce:transition-none">
                     Oliweńcia i Szymek
 
                 </div>

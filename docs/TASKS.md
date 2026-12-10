@@ -1,5 +1,7 @@
 # Zadania i postępy
 
+**Aktualizacja 2026-12-11:** [aktualny stan i dalsza kolejność](CURRENT_STATE.md). Poniższe historyczne etapy i wyniki testów zachowano jako zapis rozwoju, nie aktualną listę braków. Wersja kalendarza i stylistyka zostały zaakceptowane lokalnie; następny etap to wdrożenie MyDevil.
+
 Aktualne wymagania i kolejność wdrożenia kalendarza opisuje [plan kalendarza](kalendarz/KALENDARZ_WDROZENIE.md). W zakresie kalendarza zastępuje wcześniejsze ustalenia w tym dokumencie.
 
 Stan lokalnego kalendarza na 2026-11-20. [Uruchomienie i wdrożenie](kalendarz/URUCHOMIENIE.md)

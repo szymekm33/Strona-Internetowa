@@ -1,5 +1,7 @@
 # Strona Internetowa
 
+**Aktualny stan, zaakceptowana stylistyka i plan dalszych prac:** [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md). Kalendarz v12 z poprawkami jest wdrożony lokalnie; MyDevil nie jest jeszcze skonfigurowany.
+
 Prywatna strona dla Szymka i jego dziewczyny: wspólny kalendarz, wspomnienia, cele, wyjazdy i powiadomienia.
 
 ## Stan projektu
