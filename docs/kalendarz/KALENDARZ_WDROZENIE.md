@@ -1,5 +1,7 @@
 # Wdrożenie kalendarza Razem
 
+**Aktualizacja wyglądu 2026-12-10:** obowiązuje [przekazanie UI v12](WDROZENIE_UI_V12.md) i [oryginał v12](../../design/reference/razem-kalendarz-widok-dnia-v12.html). Zastępują starszą referencję poniżej dla wyglądu i interakcji kalendarza. Nowy wygląd nie jest jeszcze wdrożony w React; reguły danych i dostępu z tego planu pozostają aktualne.
+
 Lokalny frontend i API PHP z MariaDB są zaimplementowane. Aktualny sposób uruchomienia oraz rozmieszczenie plików na hostingu opisuje [instrukcja kalendarza](URUCHOMIENIE.md). Poniżej zachowano uzgodnioną kolejność i kryteria prac.
 
 ## Wzorzec i reguły

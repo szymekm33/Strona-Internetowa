@@ -47,6 +47,8 @@ Sam HTML jest **prototypem bez backendu**. Przenoś go stopniowo do komponentów
 
 ## Najbliższe zadanie z Codexem: kalendarz
 
+**Aktualizacja 2026-12-10:** przed zmianami kalendarza przeczytaj [przekazanie UI v12](docs/kalendarz/WDROZENIE_UI_V12.md) oraz `design/reference/razem-kalendarz-widok-dnia-v12.html`. To nowsza referencja kalendarza niż plik wymieniony poniżej; w zakresie jego wyglądu i interakcji ma pierwszeństwo. Referencję dołączono, wdrożenie w React pozostaje do wykonania. Zachowaj kompletny lokalny kod i niezacommitowane zmiany użytkownika opisane w przekazaniu.
+
 Przy dalszych zmianach przeczytaj [plan wdrożenia](docs/kalendarz/KALENDARZ_WDROZENIE.md) i [instrukcję uruchomienia](docs/kalendarz/URUCHOMIENIE.md). Referencja `design/reference/razem-kalendarz-prototyp.html` określa interakcje, a ogólny prototyp v2 opisuje wspólny wygląd strony. Użytkownik poprosił o samodzielne dokończenie kalendarza i wyjaśnienie całości po implementacji.
 
 ## Wymagania do zachowania
